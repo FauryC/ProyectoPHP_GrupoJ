@@ -1,6 +1,16 @@
 {
   "public": [
     {
+      "id": "Menu_Catalogo",
+      "nav_url": "index.php?page=Tienda_Catalogo",
+      "nav_label":"<i class=\"fas fa-book\"></i>&nbsp;Catálogo"
+    },
+    {
+      "id": "Menu_Carrito",
+      "nav_url": "index.php?page=Checkout_Carrito",
+      "nav_label":"<i class=\"fas fa-shopping-cart\"></i>&nbsp;Mi Carrito"
+    },
+    {
       "id": "Menu_SignIn",
       "nav_url": "index.php?page=Sec_Login",
       "nav_label":"<i class=\"fas fa-sign-in-alt\"></i>&nbsp;Iniciar Sesión"
@@ -15,7 +25,22 @@
     {
       "id":"Menu_PaymentCheckout",
       "nav_url": "index.php?page=Checkout_Checkout",
-      "nav_label": "Carretilla de Compra"
+      "nav_label": "Finalizar Compra"
+    },
+    {
+      "id":"Menu_LibroAdmin",
+      "nav_url": "index.php?page=Mnt_LibroList",
+      "nav_label": "Administrar Libros"
+    },
+    {
+      "id":"Menu_Historial",
+      "nav_url": "index.php?page=Historial_Transacciones",
+      "nav_label": "Mis Compras"
+    },
+    {
+      "id":"Menu_Logout",
+      "nav_url": "index.php?page=Sec_Logout",
+      "nav_label": "Cerrar Sesión"
     }
   ]
 }

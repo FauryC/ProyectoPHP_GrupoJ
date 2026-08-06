@@ -9,6 +9,17 @@ class Nav
         $tmpNAVIGATION = Context::getContextByKey("PUBLIC_NAVIGATION");
         if ($tmpNAVIGATION === "") {
             $navigationData = self::getNavFromJson()["public"];
+
+            // Si el usuario ya inició sesión, no tiene sentido seguir
+            // mostrando "Iniciar Sesión" / "Crear Cuenta" en el menú.
+            if (Security::isLogged()) {
+                $ocultarSiLogueado = ["Menu_SignIn", "Menu_SignUp"];
+                $navigationData = array_values(array_filter(
+                    $navigationData,
+                    fn($item) => !in_array($item["id"], $ocultarSiLogueado)
+                ));
+            }
+
             $saveToSession = intval(Context::getContextByKey("DEVELOPMENT")) !== 1;
             Context::setContext("PUBLIC_NAVIGATION", $navigationData, $saveToSession);
         }

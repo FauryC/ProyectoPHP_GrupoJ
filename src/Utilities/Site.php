@@ -10,6 +10,36 @@ class Site
         \Utilities\Context::setArrayToContext($donenv->load());
         date_default_timezone_set(\Utilities\Context::getContextByKey("TIMEZONE"));
         \Utilities\Context::setContext('CURRENT_YEAR', date("Y"));
+        self::configureBaseDir();
+    }
+
+    // BASE_DIR se auto-detecta a partir de la carpeta real desde la
+    // que se está sirviendo index.php (dirname de SCRIPT_NAME), en
+    // vez de depender de que alguien lo escriba a mano en
+    // parameters.env. Esto evita el problema de que, si BASE_DIR
+    // queda mal configurado (vacío, sin "/" inicial, con el nombre
+    // de carpeta equivocado, etc.), todas las URLs generadas por la
+    // app -assets (css/js/imgs), links internos, y en particular el
+    // return_url/cancel_url que se le manda a PayPal- queden rotas.
+    // Así funciona sin importar cómo se llame la carpeta del
+    // proyecto (o si vive en la raíz del dominio), y sin importar
+    // qué tenga escrito parameters.env, lo cual además evita que
+    // este problema le pase a cualquier otra persona del equipo que
+    // clone el proyecto en una carpeta con otro nombre.
+    private static function configureBaseDir()
+    {
+        if (!isset($_SERVER["SCRIPT_NAME"])) {
+            // No hay una petición HTTP real detrás (p.ej. un script
+            // de CLI). En ese caso se respeta lo que haya cargado
+            // parameters.env, si acaso algo.
+            return;
+        }
+        $scriptDir = str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"]));
+        $baseDir = rtrim($scriptDir, "/");
+        if ($baseDir === ".") {
+            $baseDir = "";
+        }
+        \Utilities\Context::setContext("BASE_DIR", $baseDir);
     }
     public static function getPageRequest()
     {

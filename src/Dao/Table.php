@@ -105,6 +105,25 @@ abstract class Table
         return $query->execute();
     }
 
+    // Ejecuta un INSERT y retorna el ID autogenerado (0 si falló).
+    // El framework original no exponía esto; se agrega porque el
+    // catálogo y las transacciones lo necesitan.
+    protected static function executeInsertAndGetId($sqlstr, $params, &$conn = null)
+    {
+        $pConn = null;
+        if ($conn != null) {
+            $pConn = $conn;
+        } else {
+            $pConn = self::getConn();
+        }
+        $query = $pConn->prepare($sqlstr);
+        foreach ($params as $key => &$value) {
+            $query->bindParam(":" . $key, $value, self::getBindType($value));
+        }
+        $ok = $query->execute();
+        return $ok ? intval($pConn->lastInsertId()) : 0;
+    }
+
     protected static function _getStructFrom($structure, $data)
     {
         if (is_array($data) && is_array($structure)) {

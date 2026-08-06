@@ -15,6 +15,14 @@ use Utilities\Context;
 use Utilities\Site;
 
 require __DIR__ . '/vendor/autoload.php';
+
+// Buffer de salida: si algún warning/deprecation de PHP (propio o de
+// una librería de terceros como el SDK de PayPal) llega a imprimirse
+// ANTES de un header("Location: ...") de redirección, rompe el
+// redirect ("headers already sent"). Con el buffer activado, esa
+// salida queda retenida y nunca compite con los header().
+ob_start();
+
 session_start();
 
 try {
