@@ -22,6 +22,12 @@
         <div class="error col-12 py-2 col-m-8 offset-m-4">{{errorPswd}}</div>
         {{endif errorPswd}}
       </div>
+      {{if generalError}}
+      <div class="row">
+        <div class="error col-12 py-2">{{generalError}}</div>
+      </div>
+      {{endif generalError}}
+      <input type="hidden" name="xssToken" value="{{xssToken}}">
       <div class="row right flex-end px-4">
         <button class="primary" id="btnSignin" type="submit">Crear Cuenta</button>
       </div>

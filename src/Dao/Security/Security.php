@@ -47,13 +47,16 @@ class Security extends \Dao\Table
         return self::obtenerRegistros($sqlstr, array());
     }
 
-    static public function newUsuario($email, $password)
+    static public function newUsuario($email, $password, $username = "")
     {
         if (!\Utilities\Validators::IsValidEmail($email)) {
             throw new Exception("Correo no es válido");
         }
         if (!\Utilities\Validators::IsValidPassword($password)) {
             throw new Exception("Contraseña debe ser almenos 8 caracteres, 1 número, 1 mayúscula, 1 símbolo especial");
+        }
+        if (self::getUsuarioByEmail($email)) {
+            throw new Exception("Ya existe una cuenta registrada con ese correo");
         }
 
         $newUser = self::_usuarioStruct();
@@ -65,7 +68,7 @@ class Security extends \Dao\Table
         unset($newUser["userpswdchg"]);
 
         $newUser["useremail"] = $email;
-        $newUser["username"] = "John Doe";
+        $newUser["username"] = \Utilities\Validators::IsEmpty($username) ? explode("@", $email)[0] : $username;
         $newUser["userpswd"] = $hashedPassword;
         $newUser["userpswdest"] = Estados::ACTIVO;
         $newUser["userpswdexp"] = date('Y-m-d', time() + 7776000);  //(3*30*24*60*60) (m d h mi s)
@@ -91,6 +94,39 @@ class Security extends \Dao\Table
         $params = array("useremail"=>$email);
 
         return self::obtenerUnRegistro($sqlstr, $params);
+    }
+
+    static public function getUsuarioById($usercod)
+    {
+        $sqlstr = "SELECT * from `usuario` where `usercod` = :usercod ;";
+        return self::obtenerUnRegistro($sqlstr, array("usercod" => $usercod));
+    }
+
+    // Asigna un rol de negocio (ADMIN, CLIENTE, ...) a un usuario.
+    // Si ya tenía el rol pero estaba inactivo, lo reactiva.
+    static public function asignarRol($usercod, $rolescod)
+    {
+        $sqlstr = "SELECT * FROM roles_usuarios WHERE usercod=:usercod AND rolescod=:rolescod;";
+        $existente = self::obtenerUnRegistro(
+            $sqlstr,
+            array("usercod" => $usercod, "rolescod" => $rolescod)
+        );
+
+        if ($existente) {
+            $sqlUpd = "UPDATE roles_usuarios SET roleuserest='ACT'
+                WHERE usercod=:usercod AND rolescod=:rolescod;";
+            return self::executeNonQuery(
+                $sqlUpd,
+                array("usercod" => $usercod, "rolescod" => $rolescod)
+            );
+        }
+
+        $sqlIns = "INSERT INTO roles_usuarios (usercod, rolescod, roleuserest, roleuserfch)
+            VALUES (:usercod, :rolescod, 'ACT', NOW());";
+        return self::executeNonQuery(
+            $sqlIns,
+            array("usercod" => $usercod, "rolescod" => $rolescod)
+        );
     }
 
     static private function _saltPassword($password)
@@ -235,7 +271,7 @@ class Security extends \Dao\Table
 
     static public function removeFeatureFromRol($fncod, $rolescod)
     {
-        $sqldel = "UPDATE funciones_roles set roleuserest='INA'
+        $sqldel = "UPDATE funciones_roles set fnrolest='INA'
         where fncod=:fncod and rolescod=:rolescod;";
         return self::executeNonQuery(
             $sqldel,

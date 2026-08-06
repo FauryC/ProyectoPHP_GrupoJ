@@ -27,6 +27,7 @@
         {{generalError}}
       </div>
     {{endif generalError}}
+    <input type="hidden" name="xssToken" value="{{xssToken}}">
     <div class="row right flex-end px-4">
       <button class="primary" id="btnLogin" type="submit">Iniciar Sesión</button>
     </div>
