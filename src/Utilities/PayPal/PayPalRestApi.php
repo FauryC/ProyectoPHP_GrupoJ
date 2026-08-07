@@ -2,7 +2,7 @@
 
 namespace Utilities\PayPal;
 
-use Utilities\Paypal\PayPalOrder;
+use Utilities\PayPal\PayPalOrder;
 
 class PayPalRestApi
 {
@@ -43,7 +43,7 @@ class PayPalRestApi
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => "",
             CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
+            CURLOPT_TIMEOUT => 15,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => "POST",
@@ -54,15 +54,26 @@ class PayPalRestApi
             ),
         ));
 
-        $response = curl_exec($curl);
-        curl_close($curl);
-        $response = json_decode($response);
+        $raw = curl_exec($curl);
+        $curlError = curl_error($curl);
+
+        if ($raw === false) {
+            error_log("PayPal getAccessToken: error de conexión cURL: " . $curlError);
+            return;
+        }
+
+        $response = json_decode($raw);
+        if (!is_object($response) || !isset($response->access_token)) {
+            error_log("PayPal getAccessToken: respuesta inesperada: " . $raw);
+            return;
+        }
+
         $this->_token = $response->access_token;
         $this->_tokenExpiration = time() + $response->expires_in;
-        $this->_tokenType = $response->token_type;
-        $this->_tokenScope = $response->scope;
-        $this->_tokenAppId = $response->app_id;
-        $this->_tokenNonce = $response->nonce;
+        $this->_tokenType = $response->token_type ?? null;
+        $this->_tokenScope = $response->scope ?? null;
+        $this->_tokenAppId = $response->app_id ?? null;
+        $this->_tokenNonce = $response->nonce ?? null;
     }
     public function createOrder(PayPalOrder $order)
     {
@@ -85,7 +96,6 @@ class PayPalRestApi
         ));
 
         $response = curl_exec($curl);
-        curl_close($curl);
         return json_decode($response);
     }
     public function captureOrder($orderId)
@@ -107,7 +117,6 @@ class PayPalRestApi
         ));
 
         $response = curl_exec($curl);
-        curl_close($curl);
         return json_decode($response);
     }
 }
